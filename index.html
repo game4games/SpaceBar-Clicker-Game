@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b1a">
+  <title>SPACEBAR — Cosmic Clicker</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f5f4ff;
+      --muted: #a5a6c4;
+      --cyan: #66f6ff;
+      --purple: #a78bfa;
+      --panel: rgba(17, 20, 45, .78);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 50% 110%, rgba(80, 48, 160, .32), transparent 55%),
+        radial-gradient(ellipse at 15% 15%, rgba(24, 99, 145, .19), transparent 45%),
+        #090b1a;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body::before, body::after {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      pointer-events: none;
+      background-image:
+        radial-gradient(1px 1px at 12% 27%, #fff 99%, transparent),
+        radial-gradient(1px 1px at 76% 18%, #c3d9ff 99%, transparent),
+        radial-gradient(2px 2px at 42% 72%, #fff 99%, transparent),
+        radial-gradient(1px 1px at 88% 63%, #c3d9ff 99%, transparent),
+        radial-gradient(1px 1px at 24% 84%, #fff 99%, transparent),
+        radial-gradient(1px 1px at 63% 43%, #fff 99%, transparent);
+      background-size: 370px 310px;
+      opacity: .65;
+    }
+
+    body::after { transform: translate(120px, 90px); opacity: .35; }
+
+    main {
+      width: min(100% - 32px, 620px);
+      padding: 38px 24px 30px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--cyan);
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.6rem, 11vw, 5.3rem);
+      font-weight: 950;
+      letter-spacing: -.075em;
+      line-height: .98;
+      text-shadow: 0 0 28px rgba(102, 246, 255, .22);
+    }
+
+    h1 span {
+      color: transparent;
+      background: linear-gradient(100deg, var(--cyan), #a7b5ff 55%, var(--purple));
+      background-clip: text;
+      -webkit-background-clip: text;
+    }
+
+    .subtitle { margin: 15px 0 28px; color: var(--muted); font-size: 1rem; }
+
+    .game-card {
+      padding: 28px clamp(18px, 6vw, 42px) 30px;
+      border: 1px solid rgba(164, 170, 255, .17);
+      border-radius: 26px;
+      background: var(--panel);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .35), inset 0 1px rgba(255,255,255,.04);
+      backdrop-filter: blur(14px);
+    }
+
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stat {
+      padding: 14px 10px;
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 15px;
+      background: rgba(255,255,255,.035);
+    }
+    .stat-label { display: block; color: var(--muted); font-size: .7rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .stat-value { display: block; margin-top: 5px; font-size: 1.8rem; font-weight: 850; font-variant-numeric: tabular-nums; }
+    #time { color: var(--cyan); }
+    #time.urgent { color: #ff829b; }
+
+    .score-wrap { padding: 27px 0 22px; }
+    .score-label { color: var(--muted); font-size: .75rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+    #score { margin: 2px 0 0; font-size: clamp(4.5rem, 20vw, 7rem); font-weight: 950; letter-spacing: -.07em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+
+    .space-key {
+      width: 100%;
+      min-height: 88px;
+      border: 1px solid rgba(102, 246, 255, .75);
+      border-bottom-width: 6px;
+      border-radius: 17px;
+      color: #07101e;
+      background: linear-gradient(115deg, #72f6ff, #a4d5ff 56%, #c9a7ff);
+      box-shadow: 0 0 32px rgba(102, 246, 255, .19);
+      cursor: pointer;
+      font: inherit;
+      font-size: 1.2rem;
+      font-weight: 950;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      transition: transform .08s, filter .15s, opacity .15s;
+      touch-action: manipulation;
+    }
+    .space-key:hover:not(:disabled) { filter: brightness(1.09); }
+    .space-key:active:not(:disabled), .space-key.pressed { transform: translateY(4px); border-bottom-width: 2px; }
+    .space-key:disabled { cursor: default; opacity: .6; }
+    .space-key:focus-visible, .start-button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+    .key-hint { display: block; margin-top: 6px; font-size: .68rem; font-weight: 700; letter-spacing: .1em; opacity: .72; }
+
+    .message { min-height: 24px; margin: 17px 0 0; color: var(--muted); font-size: .9rem; }
+    .actions { margin-top: 15px; }
+    .start-button {
+      padding: 11px 22px;
+      border: 1px solid rgba(167,139,250,.5);
+      border-radius: 999px;
+      color: var(--ink);
+      background: rgba(167,139,250,.12);
+      cursor: pointer;
+      font: inherit;
+      font-size: .9rem;
+      font-weight: 750;
+      transition: background .15s;
+    }
+    .start-button:hover { background: rgba(167,139,250,.23); }
+    .footnote { margin: 20px 0 0; color: #777b9c; font-size: .75rem; }
+
+    @media (max-width: 420px) {
+      main { padding-inline: 8px; }
+      .game-card { padding-inline: 18px; }
+      .space-key { min-height: 78px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">A tiny game for your fingers</p>
+    <h1><span>SPACEBAR</span><br>SMASH</h1>
+    <p class="subtitle">How fast can you click through the cosmos?</p>
+
+    <section class="game-card" aria-label="Spacebar clicker game">
+      <div class="stats">
+        <div class="stat"><span class="stat-label">Time left</span><span class="stat-value" id="time" aria-live="off">10.0</span></div>
+        <div class="stat"><span class="stat-label">Personal best</span><span class="stat-value" id="best">0</span></div>
+      </div>
+
+      <div class="score-wrap" aria-live="polite" aria-atomic="true">
+        <div class="score-label">Your score</div>
+        <div id="score">0</div>
+      </div>
+
+      <button class="space-key" id="smash" type="button" disabled>
+        <span id="button-label">Ready?</span>
+        <span class="key-hint">SPACEBAR · OR TAP HERE</span>
+      </button>
+      <p class="message" id="message">Hit start, then smash as fast as you can!</p>
+      <div class="actions"><button class="start-button" id="start" type="button">Start game</button></div>
+    </section>
+    <p class="footnote">10 seconds on the clock. One spacebar. Infinite glory.</p>
+  </main>
+
+  <script>
+    (() => {
+      const ROUND_MS = 10_000;
+      const timeDisplay = document.querySelector('#time');
+      const scoreDisplay = document.querySelector('#score');
+      const bestDisplay = document.querySelector('#best');
+      const smashButton = document.querySelector('#smash');
+      const buttonLabel = document.querySelector('#button-label');
+      const startButton = document.querySelector('#start');
+      const message = document.querySelector('#message');
+
+      let score = 0;
+      let endAt = 0;
+      let timer = null;
+      let playing = false;
+      let best = Number.parseInt(localStorage.getItem('spacebar-smash-best') || '0', 10);
+      bestDisplay.textContent = String(best);
+
+      function finishRound() {
+        playing = false;
+        clearInterval(timer);
+        timer = null;
+        timeDisplay.textContent = '0.0';
+        timeDisplay.classList.remove('urgent');
+        smashButton.disabled = true;
+        buttonLabel.textContent = 'Round over!';
+        startButton.textContent = 'Play again';
+        if (score > best) {
+          best = score;
+          localStorage.setItem('spacebar-smash-best', String(best));
+          bestDisplay.textContent = String(best);
+          message.textContent = `New personal best: ${score}! The cosmos is impressed.`;
+        } else {
+          message.textContent = `You scored ${score}. Think you can beat it?`;
+        }
+        startButton.focus();
+      }
+
+      function updateClock() {
+        const remaining = Math.max(0, endAt - performance.now());
+        timeDisplay.textContent = (remaining / 1000).toFixed(1);
+        timeDisplay.classList.toggle('urgent', remaining <= 3000);
+        if (remaining <= 0) finishRound();
+      }
+
+      function startRound() {
+        clearInterval(timer);
+        score = 0;
+        playing = true;
+        scoreDisplay.textContent = '0';
+        endAt = performance.now() + ROUND_MS;
+        smashButton.disabled = false;
+        buttonLabel.textContent = 'Smash!';
+        startButton.textContent = 'Restart game';
+        message.textContent = 'Go, go, go!';
+        updateClock();
+        timer = setInterval(updateClock, 40);
+        smashButton.focus();
+      }
+
+      function smash() {
+        if (!playing) return;
+        score += 1;
+        scoreDisplay.textContent = String(score);
+        smashButton.classList.add('pressed');
+        window.setTimeout(() => smashButton.classList.remove('pressed'), 75);
+      }
+
+      smashButton.addEventListener('click', smash);
+      startButton.addEventListener('click', startRound);
+      window.addEventListener('keydown', (event) => {
+        if (event.code !== 'Space' || event.repeat) return;
+        if (playing) {
+          event.preventDefault();
+          smash();
+        } else if (document.activeElement === startButton) {
+          event.preventDefault();
+          startRound();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
